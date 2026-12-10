@@ -2,6 +2,9 @@ class Evolutive {
     static notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 }
 Evolutive.Utilities = class {
+    constructor(debug = false) {
+        this.debug = debug;
+    }
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
 
     ShuffleArray = (array) => {
@@ -30,6 +33,15 @@ Evolutive.Utilities = class {
 
     RandomFromMinMax = (min, max) => Math.random() * (max - min) + min;
 
+    Sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    IMIDIToNoteName = (noteint) => {
+        const noteIndex = noteint % 12;
+        const octave = Math.floor(noteint / 12) - 1;
+        return `${Evolutive.notes[noteIndex]}${octave}`;
+    }
+
+    ConsoleDebug = (msg) => { if (this.debug) { console.log(msg); } }
 }
 
 exports = Evolutive;
