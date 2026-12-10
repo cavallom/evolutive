@@ -35,20 +35,28 @@ Evolutive.Utilities = class {
     Sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
     ConsoleDebug = (msg) => { if (Evolutive.debug) { console.log(msg); } }
+
+    IMIDIToNoteName = (noteint) => {
+        const noteIndex = noteint % 12;
+        const octave = Math.floor(noteint / 12) - 1;
+        return `${Evolutive.Note.pnotes[noteIndex]}${octave}`;
+    }    
 }
 Evolutive.Rest = class {
     constructor(restval) {
         this.restval = restval;
     }
+    get(restvalparama) {
+        this.restval = restvalparama;
+        return this.restval;
+    }
 }
 Evolutive.Notes = class {
-    constructor(restval, min, max) {
-        this.restval = restval;
-        this.min = min;
-        this.max = max;
+    constructor(notes) {
+        this.notes = notes;
     }
-    get() {
-        return new Evolutive.Utilities().NMultiplesInRange(this.restval, this.min, this.max)
+    get(restval, min, max) {
+        return new Evolutive.Utilities().NMultiplesInRange(restval, min, max)
     }
 }
 Evolutive.Note = class {
@@ -60,20 +68,16 @@ Evolutive.Note = class {
         this.pitchbend = pitchbend;
         this.time = time;
         this.nsleep = nsleep;
-    } 
-    IMIDIToNoteName = (noteint) => {
-        const noteIndex = noteint % 12;
-        const octave = Math.floor(noteint / 12) - 1;
-        return `${Evolutive.Note.pnotes[noteIndex]}${octave}`;
     }
-    notetoplay = (midinote, attack, duration, pitchbend, time, nsleep) => {
-        this.midinote = midinote;
-        this.attack = attack;
-        this.duration = duration;
-        this.pitchbend = pitchbend;
-        this.time = time;
-        this.nsleep = nsleep;
-    } 
+    get(notes) {
+        this.midinote = new Evolutive.Utilities().RandomFromArray(notes);
+        this.attack = 0;
+        this.duration = 0;
+        this.pitchbend = 0;
+        this.time = 0;
+        this.nsleep = 0;
+        return this;
+    }    
 }
 
 exports = Evolutive;
