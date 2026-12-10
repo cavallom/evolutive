@@ -79,5 +79,16 @@ Evolutive.Note = class {
         return this;
     }    
 }
+Evolutive.Sequence = class {
+    async play(restvalue, min, max) {
+        let ens = new Evolutive.Notes().get(restvalue, min, max);
+        (async () => {
+            for (const item of ens) {
+                console.log(item);
+                await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
+            }
+        })();
+    }
+}
 
 exports = Evolutive;
