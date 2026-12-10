@@ -1,10 +1,9 @@
 class Evolutive {
-    static notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    debug = true;
+    lines = 64;
+    restvalue = null;
 }
 Evolutive.Utilities = class {
-    constructor(debug = false) {
-        this.debug = debug;
-    }
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
 
     ShuffleArray = (array) => {
@@ -35,13 +34,46 @@ Evolutive.Utilities = class {
 
     Sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+    ConsoleDebug = (msg) => { if (Evolutive.debug) { console.log(msg); } }
+}
+Evolutive.Rest = class {
+    constructor(restval) {
+        this.restval = restval;
+    }
+}
+Evolutive.Notes = class {
+    constructor(restval, min, max) {
+        this.restval = restval;
+        this.min = min;
+        this.max = max;
+    }
+    get() {
+        return new Evolutive.Utilities().NMultiplesInRange(this.restval, this.min, this.max)
+    }
+}
+Evolutive.Note = class {
+    static pnotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    constructor(midinote, attack, duration, pitchbend, time, nsleep) {
+        this.midinote = midinote;
+        this.attack = attack;
+        this.duration = duration;
+        this.pitchbend = pitchbend;
+        this.time = time;
+        this.nsleep = nsleep;
+    } 
     IMIDIToNoteName = (noteint) => {
         const noteIndex = noteint % 12;
         const octave = Math.floor(noteint / 12) - 1;
-        return `${Evolutive.notes[noteIndex]}${octave}`;
+        return `${Evolutive.Note.pnotes[noteIndex]}${octave}`;
     }
-
-    ConsoleDebug = (msg) => { if (this.debug) { console.log(msg); } }
+    notetoplay = (midinote, attack, duration, pitchbend, time, nsleep) => {
+        this.midinote = midinote;
+        this.attack = attack;
+        this.duration = duration;
+        this.pitchbend = pitchbend;
+        this.time = time;
+        this.nsleep = nsleep;
+    } 
 }
 
 exports = Evolutive;
