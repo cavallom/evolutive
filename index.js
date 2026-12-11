@@ -22,11 +22,11 @@ class Evolutive {
             }
         },       
         // Callback to handle changes
-        onChange(newMsg) {
-            let nm = newMsg ? Object.entries(newMsg).map(([k, v]) => `${k}: ${v}`).join(', ') : "";
-            new Evolutive.Utilities().ConsoleDebug(`EVOLUTIVE | newNoteMsg event > newMsg : { ${nm} }`);
+        onChange(note) {
+            let nm = note ? Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ') : "";
+            new Evolutive.Utilities().ConsoleDebug(`EVOLUTIVE | newNoteMsg event > note : { ${nm} }`);
             const event = new CustomEvent('newNoteMsg', { 
-                detail: { newMsg } 
+                detail: { note } 
             });
             document.dispatchEvent(event);
         }
@@ -121,16 +121,6 @@ Evolutive.Note = class {
     }    
 }
 Evolutive.Sequence = class {
-    // async play(restvalue, min, max) {
-    //     let ens = new Evolutive.Notes().get(restvalue, min, max);
-    //     let loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
-    //     (async () => {
-    //         for (const [index, item] of ens.entries()) {
-    //             console.log(index, item);
-    //             await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
-    //         }
-    //     })();
-    // }
     async play(restvalue, min, max, channel) {
         const ens = new Evolutive.Notes().get(restvalue, min, max);
         const loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
