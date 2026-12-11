@@ -1,7 +1,7 @@
 class Evolutive {
-    debug = true;
-    lines = 64;
-    restvalue = null;
+    static debug = true;
+    static lines = 64;
+    static restvalue = null;
 }
 Evolutive.Utilities = class {
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -13,6 +13,16 @@ Evolutive.Utilities = class {
             [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
         return shuffled;
+    }
+
+    ShuffleArraySized = (array, size) => {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        // Return the first 'count' elements
+        return shuffled.slice(0, size);
     }
 
     NMultiples = (num, count) => Array.from({ length: count }, (_, i) => num * (i + 1));
@@ -80,11 +90,28 @@ Evolutive.Note = class {
     }    
 }
 Evolutive.Sequence = class {
+    // async play(restvalue, min, max) {
+    //     let ens = new Evolutive.Notes().get(restvalue, min, max);
+    //     let looplines = new Evolutive.Utilities().IRange(1, Evolutive.lines);
+    //     (async () => {
+    //         for (const [index, item] of ens.entries()) {
+    //             console.log(index, item);
+    //             await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
+    //         }
+    //     })();
+    // }
     async play(restvalue, min, max) {
-        let ens = new Evolutive.Notes().get(restvalue, min, max);
+        const ens = new Evolutive.Notes().get(restvalue, min, max);
+        const looplines = new Evolutive.Utilities().IRange(1, Evolutive.lines);
+        const linesoff = new Evolutive.Utilities().ShuffleArraySized(looplines, 12);
         (async () => {
-            for (const [index, item] of ens.entries()) {
-                console.log(index, item);
+            for (const [index, item] of looplines.entries()) {
+                if (!linesoff.includes(index)) {
+                    const en = new Evolutive.Note().get(ens);
+                    console.log("index:", index, "item:", item, "en:", en);
+                } else {
+                    console.log("index:", index, "item:", item, "en:", "note off!!!");
+                }
                 await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
             }
         })();
