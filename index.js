@@ -34,7 +34,7 @@ class Evolutive {
             });
             document.dispatchEvent(event);
         }
-    }; 
+    };
 }
 Evolutive.Utilities = class {
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -83,7 +83,7 @@ Evolutive.Utilities = class {
         const noteIndex = noteint % 12;
         const octave = Math.floor(noteint / 12) - 1;
         return `${Evolutive.Note.pnotes[noteIndex]}${octave}`;
-    }    
+    } 
 }
 Evolutive.Rest = class {
     constructor(restval) {
@@ -103,7 +103,7 @@ Evolutive.Notes = class {
     }
 }
 Evolutive.Note = class {
-    static pnotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    static pnotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];  
     constructor(midinote, notename, channel, velocity, delayon, delayoff, nsleep) {
         this.midinote = midinote;
         this.notename = notename;
@@ -117,10 +117,10 @@ Evolutive.Note = class {
         this.midinote = new Evolutive.Utilities().RandomFromArray(notes);
         this.notename = new Evolutive.Utilities().IMIDIToNoteName(this.midinote);
         this.channel = 1;
-        this.velocity = 127;
+        this.velocity = new Evolutive.Utilities().RandomFromMinMax(70, 127);
         this.delayon = 0;
-        this.delayoff = 500;
-        this.nsleep = 500;
+        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(200, 1000); //500
+        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(200, 1000); //500
         return this;
     }    
 }
