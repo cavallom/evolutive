@@ -5,6 +5,36 @@ class Evolutive {
     static restvalue = null;
     static loop = false;
     static play = false;
+    static notemsg = {
+        _msg: null, // Private variable (conventionally prefixed with _)
+    
+        // Getter: Returns the current msg
+        get msg() {
+            return this._msg;
+        },
+    
+        // Setter: Updates the score and triggers a change event
+        set msg(newMsg) {
+            if (newMsg !== this._msg) { // Only trigger if value changed
+            const oldMsg = this._msg;
+            this._msg = newMsg;
+            // Fire a custom event or callback
+            this.onChange(newMsg, oldMsg);
+            }
+        },       
+        // Callback to handle changes
+        onChange(newMsg, oldMsg) {
+            let nm = newMsg ? Object.entries(newMsg).map(([k, v]) => `${k}: ${v}`).join(', ') : "";
+            let om = oldMsg ? Object.entries(oldMsg).map(([k, v]) => `${k}: ${v}`).join(', ') : "";
+            new Evolutive.Utilities().ConsoleDebug(`EVOLUTIVE | newNoteMsg event > newMsg : { ${nm} }, oldMsg: { ${om} }`);
+            //console.log(`notemsg changed from ${oldMsg} to ${newMsg}`);
+            // Example: Dispatch a DOM event (if using in a browser)
+            const event = new CustomEvent('newNoteMsg', { 
+                detail: { newMsg, oldMsg } 
+            });
+            document.dispatchEvent(event);
+        }
+    }; 
 }
 Evolutive.Utilities = class {
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -74,21 +104,23 @@ Evolutive.Notes = class {
 }
 Evolutive.Note = class {
     static pnotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    constructor(midinote, attack, duration, pitchbend, time, nsleep) {
+    constructor(midinote, notename, channel, velocity, delayon, delayoff, nsleep) {
         this.midinote = midinote;
-        this.attack = attack;
-        this.duration = duration;
-        this.pitchbend = pitchbend;
-        this.time = time;
+        this.notename = notename;
+        this.channel = channel;
+        this.velocity = velocity;
+        this.delayon = delayon;
+        this.delayoff = delayoff;
         this.nsleep = nsleep;
     }
     get(notes) {
         this.midinote = new Evolutive.Utilities().RandomFromArray(notes);
-        this.attack = 0;
-        this.duration = 0;
-        this.pitchbend = 0;
-        this.time = 0;
-        this.nsleep = 0;
+        this.notename = new Evolutive.Utilities().IMIDIToNoteName(this.midinote);
+        this.channel = 1;
+        this.velocity = 127;
+        this.delayon = 0;
+        this.delayoff = 500;
+        this.nsleep = 500;
         return this;
     }    
 }
@@ -111,12 +143,15 @@ Evolutive.Sequence = class {
             for (const [index, item] of loopsteps.entries()) {
                 if (!Evolutive.play) break;
                 let esmsg = "note off!!!";
+                let ns = 1000;
                 if (!stepsoff.includes(index)) {
                     const en = new Evolutive.Note().get(ens);
-                    esmsg = Object.entries(en).map(([k, v]) => `${k}: ${v}`).join(', ');               
+                    ns = en.nsleep;
+                    esmsg = Object.entries(en).map(([k, v]) => `${k}: ${v}`).join(', ');
+                    Evolutive.notemsg.msg = en;               
                 }
                 new Evolutive.Utilities().ConsoleDebug(`index: ${index}, item: ${item}, en: ${esmsg}`);
-                await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
+                await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
                 if (Evolutive.loop && index == loopsteps.length - 1) { play(restvalue, min, max);};
             }
         })();
