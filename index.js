@@ -1,7 +1,10 @@
 class Evolutive {
     static debug = true;
-    static lines = 64;
+    static steps = 64;
+    static stepsoff = 12;
     static restvalue = null;
+    static loop = false;
+    static play = false;
 }
 Evolutive.Utilities = class {
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -92,7 +95,7 @@ Evolutive.Note = class {
 Evolutive.Sequence = class {
     // async play(restvalue, min, max) {
     //     let ens = new Evolutive.Notes().get(restvalue, min, max);
-    //     let looplines = new Evolutive.Utilities().IRange(1, Evolutive.lines);
+    //     let loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
     //     (async () => {
     //         for (const [index, item] of ens.entries()) {
     //             console.log(index, item);
@@ -102,17 +105,19 @@ Evolutive.Sequence = class {
     // }
     async play(restvalue, min, max) {
         const ens = new Evolutive.Notes().get(restvalue, min, max);
-        const looplines = new Evolutive.Utilities().IRange(1, Evolutive.lines);
-        const linesoff = new Evolutive.Utilities().ShuffleArraySized(looplines, 12);
+        const loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
+        const stepsoff = new Evolutive.Utilities().ShuffleArraySized(loopsteps, Evolutive.stepsoff);
         (async () => {
-            for (const [index, item] of looplines.entries()) {
-                if (!linesoff.includes(index)) {
+            for (const [index, item] of loopsteps.entries()) {
+                if (!Evolutive.play) break;
+                if (!stepsoff.includes(index)) {
                     const en = new Evolutive.Note().get(ens);
                     console.log("index:", index, "item:", item, "en:", en);
                 } else {
                     console.log("index:", index, "item:", item, "en:", "note off!!!");
                 }
                 await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
+                if (Evolutive.loop && index == loopsteps.length - 1) { play(restvalue, min, max);};
             }
         })();
     }
