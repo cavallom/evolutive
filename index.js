@@ -110,12 +110,12 @@ Evolutive.Sequence = class {
         (async () => {
             for (const [index, item] of loopsteps.entries()) {
                 if (!Evolutive.play) break;
+                let esmsg = "note off!!!";
                 if (!stepsoff.includes(index)) {
                     const en = new Evolutive.Note().get(ens);
-                    console.log("index:", index, "item:", item, "en:", en);
-                } else {
-                    console.log("index:", index, "item:", item, "en:", "note off!!!");
+                    esmsg = Object.entries(en).map(([k, v]) => `${k}: ${v}`).join(', ');               
                 }
+                new Evolutive.Utilities().ConsoleDebug(`index: ${index}, item: ${item}, en: ${esmsg}`);
                 await new Evolutive.Utilities().Sleep(1000); // pauses only this async function
                 if (Evolutive.loop && index == loopsteps.length - 1) { play(restvalue, min, max);};
             }
