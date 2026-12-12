@@ -80,7 +80,7 @@ Evolutive.Utilities = class {
     IMIDIToNoteName = (noteint) => {
         const noteIndex = noteint % 12;
         const octave = Math.floor(noteint / 12) - 1;
-        return `${Evolutive.Note.pnotes[noteIndex]}${octave}`;
+        return `${Evolutive.Notes.pnotes[noteIndex].note}${octave}`;
     } 
 }
 Evolutive.Rest = class {
@@ -93,15 +93,32 @@ Evolutive.Rest = class {
     }
 }
 Evolutive.Notes = class {
+    static pnotes = [
+        { note: "C", position: 1 }
+        , { note: "C#", position: 2}
+        , { note: "D", position: 3}
+        , { note: "D#", position: 4}
+        , { note: "E", position: 5}
+        , { note: "F", position: 6}
+        , { note: "F#", position: 7}
+        , { note: "G", position: 8}
+        , { note: "G#", position: 9}
+        , { note: "A", position: 10}
+        , { note: "A#", position: 11}
+        , { note: "B", position: 12}
+    ];
     constructor(notes) {
         this.notes = notes;
     }
+    pnoteindex(note) {
+        const nf = pnotes.find(n => n.note === note);
+        return nf.position;
+    }  
     get(min, max) {
-        return new Evolutive.Utilities().NMultiplesInRange(Evolutive.masternote, min, max)
+        return new Evolutive.Utilities().NMultiplesInRange(this.pnoteindex(Evolutive.masternote), min, max)
     }
 }
 Evolutive.Note = class {
-    static pnotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];  
     constructor(midinote, notename, channel, velocity, delayon, delayoff, nsleep) {
         this.midinote = midinote;
         this.notename = notename;
@@ -120,7 +137,7 @@ Evolutive.Note = class {
         this.delayoff = new Evolutive.Utilities().RandomFromMinMax(250, 750); //500
         this.nsleep = new Evolutive.Utilities().RandomFromMinMax(250, 750); //500
         return this;
-    }    
+    }  
 }
 Evolutive.Sequence = class {
     async play(min, max) {
