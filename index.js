@@ -94,8 +94,8 @@ Evolutive.Notes = class {
     constructor(notes) {
         this.notes = notes;
     }
-    get(restval, min, max) {
-        return new Evolutive.Utilities().NMultiplesInRange(restval, min, max)
+    get(min, max) {
+        return new Evolutive.Utilities().NMultiplesInRange(Evolutive.restvalue, min, max)
     }
 }
 Evolutive.Note = class {
@@ -115,14 +115,14 @@ Evolutive.Note = class {
         this.channel = channel;
         this.velocity = new Evolutive.Utilities().RandomFromMinMax(70, 127);
         this.delayon = 0;
-        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(500, 500); //500
-        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(500, 500); //500
+        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(250, 750); //500
+        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(250, 750); //500
         return this;
     }    
 }
 Evolutive.Sequence = class {
-    async play(restvalue, min, max, channel) {
-        const ens = new Evolutive.Notes().get(restvalue, min, max);
+    async play(min, max, channel) {
+        const ens = new Evolutive.Notes().get(min, max);
         const loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
         const stepsoff = new Evolutive.Utilities().ShuffleArraySized(loopsteps, Evolutive.stepsoff);
         (async () => {
@@ -138,7 +138,7 @@ Evolutive.Sequence = class {
                 }
                 new Evolutive.Utilities().ConsoleDebug(`index: ${index}, item: ${item}, en: ${esmsg}`);
                 await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
-                if (Evolutive.loop && index == loopsteps.length - 1) { play(restvalue, min, max);};
+                if (Evolutive.loop && index == loopsteps.length - 1) { play(min, max, channel);};
             }
         })();
     }
