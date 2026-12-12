@@ -5,6 +5,7 @@ class Evolutive {
     static restvalue = null;
     static loop = false;
     static play = false;
+    static channel = 1;
     static notemsg = {
         _msg: null, // Private variable (conventionally prefixed with _)
     
@@ -121,7 +122,7 @@ Evolutive.Note = class {
     }    
 }
 Evolutive.Sequence = class {
-    async play(min, max, channel) {
+    async play(min, max) {
         const ens = new Evolutive.Notes().get(min, max);
         const loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
         const stepsoff = new Evolutive.Utilities().ShuffleArraySized(loopsteps, Evolutive.stepsoff);
@@ -129,16 +130,16 @@ Evolutive.Sequence = class {
             for (const [index, item] of loopsteps.entries()) {
                 if (!Evolutive.play) break;
                 let esmsg = "note off!!!";
-                let ns = 1000;
+                let ns = new Evolutive.Utilities().RandomFromMinMax(2000, 3000);  // sleep on note off
                 if (!stepsoff.includes(index)) {
-                    const en = new Evolutive.Note().get(ens, channel);
+                    const en = new Evolutive.Note().get(ens, Evolutive.channel);
                     ns = en.nsleep;
                     esmsg = Object.entries(en).map(([k, v]) => `${k}: ${v}`).join(', ');
                     Evolutive.notemsg.msg = en;               
                 }
                 new Evolutive.Utilities().ConsoleDebug(`index: ${index}, item: ${item}, en: ${esmsg}`);
                 await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
-                if (Evolutive.loop && index == loopsteps.length - 1) { play(min, max, channel);};
+                if (Evolutive.loop && index == loopsteps.length - 1) { play(min, max);};
             }
         })();
     }
