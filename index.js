@@ -6,6 +6,7 @@ class Evolutive {
     static loop = false;
     static play = false;
     static channel = 1;
+    static masternote = "C";
     static notemsg = {
         _msg: null, // Private variable (conventionally prefixed with _)
     
@@ -96,7 +97,7 @@ Evolutive.Notes = class {
         this.notes = notes;
     }
     get(min, max) {
-        return new Evolutive.Utilities().NMultiplesInRange(Evolutive.restvalue, min, max)
+        return new Evolutive.Utilities().NMultiplesInRange(Evolutive.masternote, min, max)
     }
 }
 Evolutive.Note = class {
