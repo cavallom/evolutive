@@ -4,6 +4,7 @@ class Evolutive {
     static stepsoff = 12;
     static restvalue = null;
     static loop = false;
+    static loopdelay = 3000;
     static play = false;
     static channel = 1;
     static velocitymin = 70;
@@ -171,8 +172,12 @@ Evolutive.Sequence = class {
                     Evolutive.notemsg.msg = en;               
                 }
                 new Evolutive.Utilities().ConsoleDebug(`index: ${index}, item: ${item}, en: ${esmsg}`);
-                await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
-                if (Evolutive.loop && index == loopsteps.length - 1) { this.play();}
+                if (Evolutive.loop && index == loopsteps.length - 1) {
+                    await new Evolutive.Utilities().Sleep(Evolutive.loopdelay);
+                    this.play();
+                } else {
+                    await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
+                }
             }
         })();
     }
