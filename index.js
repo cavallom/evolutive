@@ -6,7 +6,22 @@ class Evolutive {
     static loop = false;
     static play = false;
     static channel = 1;
+    static velocitymin = 70;
+    static velocitymax = 127;
+    static delayonmin = 0;
+    static delayonmax = 0;
+    static delayoffmin = 250;
+    static delayoffmax = 750;
+    static nsleepmin = 250;
+    static nsleepmax = 750;
+    static nskipmin = 0;
+    static nskipmax = 0;
     static masternote = "C";
+    static min = 36;
+    static max = 72;
+    static seqnotes() { // static method
+        return new Evolutive.Notes().get(Evolutive.min, Evolutive.max, Evolutive.masternote);
+    }
     static notemsg = {
         _msg: null, // Private variable (conventionally prefixed with _)
     
@@ -114,8 +129,8 @@ Evolutive.Notes = class {
         const nf = pnotes.find(n => n.note === note);
         return nf.position;
     }  
-    get(min, max) {
-        return new Evolutive.Utilities().NMultiplesInRange(this.pnoteindex(Evolutive.masternote), min, max)
+    get(min, max, masternote) {
+        return new Evolutive.Utilities().NMultiplesInRange(this.pnoteindex(masternote), min, max)
     }
 }
 Evolutive.Note = class {
@@ -132,32 +147,32 @@ Evolutive.Note = class {
         this.midinote = new Evolutive.Utilities().RandomFromArray(notes);
         this.notename = new Evolutive.Utilities().IMIDIToNoteName(this.midinote);
         this.channel = channel;
-        this.velocity = new Evolutive.Utilities().RandomFromMinMax(70, 127);
-        this.delayon = 0;
-        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(250, 750); //500
-        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(250, 750); //500
+        this.velocity = new Evolutive.Utilities().RandomFromMinMax(Evolutive.velocitymin, Evolutive.velocitymax);
+        this.delayon = new Evolutive.Utilities().RandomFromMinMax(Evolutive.delayonmin, Evolutive.delayonmax);
+        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(Evolutive.delayoffmin, Evolutive.delayoffmax); //500
+        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nsleepmin, Evolutive.nsleepmax); //500
         return this;
     }  
 }
 Evolutive.Sequence = class {
-    async play(min, max) {
-        const ens = new Evolutive.Notes().get(min, max);
+    async play() {
+        //const ens = new Evolutive.Notes().get(min, max);
         const loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
         const stepsoff = new Evolutive.Utilities().ShuffleArraySized(loopsteps, Evolutive.stepsoff);
         (async () => {
             for (const [index, item] of loopsteps.entries()) {
                 if (!Evolutive.play) break;
                 let esmsg = "note off!!!";
-                let ns = new Evolutive.Utilities().RandomFromMinMax(2000, 3000);  // sleep on note off
+                let ns = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nskipmin, Evolutive.nskipmin);  // sleep on note off
                 if (!stepsoff.includes(index)) {
-                    const en = new Evolutive.Note().get(ens, Evolutive.channel);
+                    const en = new Evolutive.Note().get(Evolutive.seqnotes(), Evolutive.channel);
                     ns = en.nsleep;
                     esmsg = Object.entries(en).map(([k, v]) => `${k}: ${v}`).join(', ');
                     Evolutive.notemsg.msg = en;               
                 }
                 new Evolutive.Utilities().ConsoleDebug(`index: ${index}, item: ${item}, en: ${esmsg}`);
                 await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
-                if (Evolutive.loop && index == loopsteps.length - 1) { play(min, max);};
+                if (Evolutive.loop && index == loopsteps.length - 1) { this.play();}
             }
         })();
     }
