@@ -166,7 +166,7 @@ It is possible to generate the **masternote** using custom functions—for insta
 
 ### Midimalist integration
 
-The code below provides a detailed example of how **Evolutive** interacts with the **newInputMsg** event from **Midimalist**. Specifically, the Midimalist event is filtered for a particular input device, and the note played on the MIDI peripheral is sent to the Evolutive sequencer as a "master note." Furthermore, if the same note is played twice in succession on the MIDI keyboard, the generation of the Evolutive sequence is interrupted, setting the play state to `false`. Conversely, if Evolutive’s play state is `false`, the sequence is triggered, setting the play state to `true`.
+The code below provides a detailed example of how **Evolutive** interacts with the **newInputMsg** event from **Midimalist**. Specifically, the Midimalist event is filtered for a particular input device, and the note played on the MIDI peripheral is sent to the Evolutive sequencer as a **masternote**. Furthermore, if the same note is played twice in succession on the MIDI keyboard, the generation of the Evolutive sequence is interrupted, setting the play state to `false`. Conversely, if Evolutive’s play state is `false`, the sequence is triggered by the note played on the MIDI peripheral, setting the play state to `true`.
 
 ```bash
 //listener Midimalist.inputmsg.msg
@@ -184,9 +184,9 @@ if (ee.detail.newMsg[1] === "Note On" && ee.detail.newMsg[0].name === "MPK mini 
         const es = new e.Sequence().play();
     }
     e.masternote = n;
-    let sq = e.seqnotes();
-    //_inputmsg = e.detail.newMsg;
+
     //your logic here
+    let sq = e.seqnotes();
     new Evolutive.Utilities().ConsoleDebug(`masternote: ${e.masternote}, seqnotes: ${sq}`);
 }
 });
