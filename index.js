@@ -2,9 +2,8 @@ class Evolutive {
     static debug = true;
     static steps = 64;
     static stepsoff = 12;
-    static restvalue = null;
     static loop = false;
-    static loopdelay = 3000;
+    static loopdelay = 1000;
     static play = false;
     static channel = 1;
     static velocitymin = 70;
@@ -24,22 +23,18 @@ class Evolutive {
         return new Evolutive.Notes().get(Evolutive.min, Evolutive.max, Evolutive.masternote);
     }
     static notemsg = {
-        _msg: null, // Private variable (conventionally prefixed with _)
+        _msg: null,
     
-        // Getter: Returns the current msg
         get msg() {
             return this._msg;
         },
     
-        // Setter: Updates the score and triggers a change event
         set msg(newMsg) {
-            if (newMsg !== this._msg) { // Only trigger if value changed
+            if (newMsg !== this._msg) {
                 this._msg = newMsg;
-                // Fire a custom event or callback
                 this.onChange(newMsg);
             }
         },       
-        // Callback to handle changes
         onChange(note) {
             let nm = note ? Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ') : "";
             new Evolutive.Utilities().ConsoleDebug(`EVOLUTIVE | newNoteMsg event > note : { ${nm} }`);
@@ -53,15 +48,6 @@ class Evolutive {
 Evolutive.Utilities = class {
     IRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
 
-    ShuffleArray = (array) => {
-        const shuffled = [...array];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        return shuffled;
-    }
-
     ShuffleArraySized = (array, size) => {
         const shuffled = [...array];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -71,8 +57,6 @@ Evolutive.Utilities = class {
         // Return the first 'count' elements
         return shuffled.slice(0, size);
     }
-
-    NMultiples = (num, count) => Array.from({ length: count }, (_, i) => num * (i + 1));
 
     // Generate multiples within a range [min, max]
     NMultiplesInRange = (num, min, max) => {
@@ -144,20 +128,19 @@ Evolutive.Note = class {
         this.delayoff = delayoff;
         this.nsleep = nsleep;
     }
-    get(notes, channel) {
+    get(notes) {
         this.midinote = new Evolutive.Utilities().RandomFromArray(notes);
         this.notename = new Evolutive.Utilities().IMIDIToNoteName(this.midinote);
-        this.channel = channel;
+        this.channel = Evolutive.channel;
         this.velocity = new Evolutive.Utilities().RandomFromMinMax(Evolutive.velocitymin, Evolutive.velocitymax);
         this.delayon = new Evolutive.Utilities().RandomFromMinMax(Evolutive.delayonmin, Evolutive.delayonmax);
-        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(Evolutive.delayoffmin, Evolutive.delayoffmax); //500
-        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nsleepmin, Evolutive.nsleepmax); //500
+        this.delayoff = new Evolutive.Utilities().RandomFromMinMax(Evolutive.delayoffmin, Evolutive.delayoffmax);
+        this.nsleep = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nsleepmin, Evolutive.nsleepmax);
         return this;
     }  
 }
 Evolutive.Sequence = class {
     async play() {
-        //const ens = new Evolutive.Notes().get(min, max);
         const loopsteps = new Evolutive.Utilities().IRange(1, Evolutive.steps);
         const stepsoff = new Evolutive.Utilities().ShuffleArraySized(loopsteps, Evolutive.stepsoff);
         (async () => {
@@ -166,7 +149,7 @@ Evolutive.Sequence = class {
                 let esmsg = "note off!!!";
                 let ns = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nskipmin, Evolutive.nskipmin);  // sleep on note off
                 if (!stepsoff.includes(index)) {
-                    const en = new Evolutive.Note().get(Evolutive.seqnotes(), Evolutive.channel);
+                    const en = new Evolutive.Note().get(Evolutive.seqnotes());
                     ns = en.nsleep;
                     esmsg = Object.entries(en).map(([k, v]) => `${k}: ${v}`).join(', ');
                     Evolutive.notemsg.msg = en;               
@@ -176,7 +159,7 @@ Evolutive.Sequence = class {
                     await new Evolutive.Utilities().Sleep(Evolutive.loopdelay);
                     this.play();
                 } else {
-                    await new Evolutive.Utilities().Sleep(ns); // pauses only this async function
+                    await new Evolutive.Utilities().Sleep(ns);
                 }
             }
         })();

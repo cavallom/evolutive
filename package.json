@@ -1,12 +1,27 @@
 {
   "name": "evolutive",
   "version": "1.0.0",
-  "description": "",
-  "license": "ISC",
-  "author": "",
-  "type": "commonjs",
+  "description": "Evolutive random generation of musical notes.",
+  "keywords": [
+    "midi"
+  ],
+  "homepage": "https://github.com/cavallom/evolutive#readme",
+  "bugs": {
+    "url": "https://github.com/cavallom/evolutive/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cavallom/evolutive.git"
+  },
+  "license": "MIT",
+  "author": "Massimo Cavallo",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
-  }
+  },
+  "files": [
+    "README.md",
+    "LICENSE"
+  ]
 }
