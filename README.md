@@ -128,7 +128,7 @@ function loop(loop) {
 
 ### Input events
 
-**Evolutive** allows you to monitor the notes generated. The last generated note is saved in a class variable, and each received note triggers an event that can be intercepted by adding a specific event listener. The event returns an object with the properties of the last generated note. By handling this event, you can implement custom program and flow logic. In the example below, the generated notes are sent to an output MIDI device using the [**Midialist**](https://www.npmjs.com/package/midimalist) package.
+**Evolutive** allows you to monitor the notes generated. The last generated note is saved in a class variable, and each received note triggers an event that can be intercepted by adding a specific event listener. The event returns an object with the properties of the last generated note. By handling this event, you can implement custom program and flow logic. In the example below, the generated notes are sent to an output MIDI device using the [**Midimalist**](https://www.npmjs.com/package/midimalist) package.
 
 | Param | Type | Mandatory | Default | Description |
 | ----- | ---- | ----------- | ------- | --------- |
