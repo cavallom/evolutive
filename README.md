@@ -9,6 +9,7 @@
   - [Point the script](#Point-the-script)  
   - [Usage](#usage)
     - [Evolutive class](#Evolutive-class)
+    - [Class parameters](#Class-parameters)    
     - [Sequence Class](#Sequence-Class)
     - [Input events](#Input-events)    
     - [Execution logic](#Execution-logic)     
