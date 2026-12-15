@@ -17,14 +17,7 @@
 
 ## Point the script
 
-Without using **npm**, you can leverage **UNPKG** or **jsDelivr** to point directly to the package's script by specifying the latest version or a previous o### Execution logic
-
-In **Evolutive**, notes are generated based on a **masternote** passed to the class. The position of this note within the chromatic scale (excluding the twelfth semitone) is used to generate multiple positions—and, consequently, multiple notes—within the MIDI range defined by the **min** and **max** parameters. The range of notes applied to the sequence narrows as one moves from the lowest note (C) to the highest (B). Any change to the master note—even while the script is running—triggers a regeneration of the set of notes to be played in the sequence. **IMPORTANT! If the new masternote is the same as the previous one, the sequence playback will stop, even if looping is enabled. This is very useful if you want to control the script execution directly from a MIDI keyboard.**
-
-All parameters passed to the class—defined as minimum and maximum ranges—are used to randomly generate the corresponding values ​​for the properties of the generated note.
-
-It is possible to generate the **masternote** using custom functions—for instance, by taking the results of queries to **REST** services and converting them into values ​​proportional to the note positions within the chromatic scale.
-ne. If you prefer, you can still install the npm package locally in the usual way and point to it.
+Without using **npm**, you can leverage **UNPKG** or **jsDelivr** to point directly to the package's script by specifying the latest version or a previous one. If you prefer, you can still install the npm package locally in the usual way and point to it.
 
 ```bash
 <script src="https://unpkg.com/evolutive@latest"></script>
