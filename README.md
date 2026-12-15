@@ -75,29 +75,29 @@ All **parameters** for class function execution have default values ​​and ca
 | max | integer | false | 72 | maximum value for MIDI note range |
 
 ```bash
-      let pnotes = [
-        { note: "C", position: 1 }
-        , { note: "C#", position: 2}
-        , { note: "D", position: 3}
-        , { note: "D#", position: 4}
-        , { note: "E", position: 5}
-        , { note: "F", position: 6}
-        , { note: "F#", position: 7}
-        , { note: "G", position: 8}
-        , { note: "G#", position: 9}
-        , { note: "A", position: 10}
-        , { note: "A#", position: 11}
-        , { note: "B", position: 12}
-      ];
+let pnotes = [
+{ note: "C", position: 1 }
+, { note: "C#", position: 2}
+, { note: "D", position: 3}
+, { note: "D#", position: 4}
+, { note: "E", position: 5}
+, { note: "F", position: 6}
+, { note: "F#", position: 7}
+, { note: "G", position: 8}
+, { note: "G#", position: 9}
+, { note: "A", position: 10}
+, { note: "A#", position: 11}
+, { note: "B", position: 12}
+];
 
-      let mn = pnotes[Math.floor(Math.random() * pnotes.length)];
-      const e = Evolutive;
-      e.debug = false;
-      e.loop = false;
-      e.steps = 60;
-      e.stepsoff = 10;
-      e.channel = 1;
-      e.masternote = mn.note;
+let mn = pnotes[Math.floor(Math.random() * pnotes.length)];
+const e = Evolutive;
+e.debug = false;
+e.loop = false;
+e.steps = 60;
+e.stepsoff = 10;
+e.channel = 1;
+e.masternote = mn.note;
 
 ```
 
