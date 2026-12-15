@@ -158,7 +158,7 @@ document.addEventListener('newNoteMsg', (e) => {
 ```
 ### Execution logic
 
-In **Evolutive**, notes are generated based on a **masternote** passed to the class. The position of this note within the chromatic scale (excluding the twelfth semitone) is used to generate multiple positions—and, consequently, multiple notes—within the MIDI range defined by the **min** and **max** parameters. The range of notes applied to the sequence narrows as one moves from the lowest note (C) to the highest (B). Any change to the master note—even while the script is running—triggers a regeneration of the set of notes to be played in the sequence.
+In **Evolutive**, notes are generated based on a **masternote** passed to the class. The position of this note within the chromatic scale (excluding the twelfth semitone) is used to generate multiple positions—and, consequently, multiple notes—within the MIDI range defined by the **min** and **max** parameters. The range of notes applied to the sequence narrows as one moves from the lowest note (C) to the highest (B). Any change to the **masternote**—even while the script is running—triggers a regeneration of the set of notes to be played in the sequence.
 
 All parameters passed to the class—defined as minimum and maximum ranges—are used to randomly generate the corresponding values ​​for the properties of the generated note.
 
