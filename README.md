@@ -47,7 +47,7 @@ Instantiate the class.
 
 ### Class parameters
 
-All **parameters** for class function execution have default values ​​and can be initialized either at the time of declaration or **dynamically** during script execution.
+All **parameters** for class function execution have default values ​​and can be initialized either at the time of declaration or changed **dynamically** during script execution.
 
 | Param | Type | Mandatory | Default | Description |
 | ----- | ---- | ----------- | ------- | --------- |
@@ -94,7 +94,6 @@ All **parameters** for class function execution have default values ​​and ca
       e.loop = false;
       e.steps = 60;
       e.stepsoff = 10;
-      e.restvalue = 2;
       e.channel = 1;
       e.masternote = mn.note;
 
