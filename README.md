@@ -11,12 +11,20 @@
     - [Evolutive class](#Evolutive-class)
     - [Sequence Class](#Sequence-Class)
     - [Input events](#Input-events)    
-    - [Execution logic.](#Execution-logic.)     
+    - [Execution logic](#Execution-logic)     
+    - [Midimalist integration](#Midimalist-integration)    
   - [License](#License)
 
 ## Point the script
 
-Without using **npm**, you can leverage **UNPKG** or **jsDelivr** to point directly to the package's script by specifying the latest version or a previous one. If you prefer, you can still install the npm package locally in the usual way and point to it.
+Without using **npm**, you can leverage **UNPKG** or **jsDelivr** to point directly to the package's script by specifying the latest version or a previous o### Execution logic
+
+In **Evolutive**, notes are generated based on a **masternote** passed to the class. The position of this note within the chromatic scale (excluding the twelfth semitone) is used to generate multiple positions—and, consequently, multiple notes—within the MIDI range defined by the **min** and **max** parameters. The range of notes applied to the sequence narrows as one moves from the lowest note (C) to the highest (B). Any change to the master note—even while the script is running—triggers a regeneration of the set of notes to be played in the sequence. **IMPORTANT! If the new masternote is the same as the previous one, the sequence playback will stop, even if looping is enabled. This is very useful if you want to control the script execution directly from a MIDI keyboard.**
+
+All parameters passed to the class—defined as minimum and maximum ranges—are used to randomly generate the corresponding values ​​for the properties of the generated note.
+
+It is possible to generate the **masternote** using custom functions—for instance, by taking the results of queries to **REST** services and converting them into values ​​proportional to the note positions within the chromatic scale.
+ne. If you prefer, you can still install the npm package locally in the usual way and point to it.
 
 ```bash
 <script src="https://unpkg.com/evolutive@latest"></script>
@@ -139,6 +147,8 @@ document.addEventListener('newNoteMsg', (e) => {
     let em = e.detail.note ? Object.entries(e.detail.note).map(([k, v]) => `${k}: ${v}`).join(', ') : "";
     new Evolutive.Utilities().ConsoleDebug(`From listener: ${em}`);
 
+    const _Midimalist = Midimalist;
+
     let notesendresult = new _Midimalist
     .Note(
         MIDI_DEVICES.outputs.find(device => device.name.includes("Port-0"))
@@ -154,11 +164,40 @@ document.addEventListener('newNoteMsg', (e) => {
 ```
 ### Execution logic
 
-In **Evolutive**, notes are generated based on a **masternote** passed to the class. The position of this note within the chromatic scale (excluding the twelfth semitone) is used to generate multiple positions—and, consequently, multiple notes—within the MIDI range defined by the **min** and **max** parameters. The range of notes applied to the sequence narrows as one moves from the lowest note (C) to the highest (B). Any change to the master note—even while the script is running—triggers a regeneration of the set of notes to be played in the sequence. **IMPORTANT! If the new masternote is the same as the previous one, the sequence playback will stop, even if looping is enabled. This is very useful if you want to control the script execution directly from a MIDI keyboard.**
+In **Evolutive**, notes are generated based on a **masternote** passed to the class. The position of this note within the chromatic scale (excluding the twelfth semitone) is used to generate multiple positions—and, consequently, multiple notes—within the MIDI range defined by the **min** and **max** parameters. The range of notes applied to the sequence narrows as one moves from the lowest note (C) to the highest (B). Any change to the master note—even while the script is running—triggers a regeneration of the set of notes to be played in the sequence.
 
 All parameters passed to the class—defined as minimum and maximum ranges—are used to randomly generate the corresponding values ​​for the properties of the generated note.
 
 It is possible to generate the **masternote** using custom functions—for instance, by taking the results of queries to **REST** services and converting them into values ​​proportional to the note positions within the chromatic scale.
+
+### Midimalist integration
+
+The code below provides a detailed example of how **Evolutive** interacts with the **newInputMsg** event from **Midimalist**. Specifically, the Midimalist event is filtered for a particular input device, and the note played on the MIDI peripheral is sent to the Evolutive sequencer as a "master note." Furthermore, if the same note is played twice in succession on the MIDI keyboard, the generation of the Evolutive sequence is interrupted, setting the play state to `false`. Conversely, if Evolutive’s play state is `false`, the sequence is triggered, setting the play state to `true`.
+
+```bash
+//listener Midimalist.inputmsg.msg
+document.addEventListener('newInputMsg', (ee) => {
+
+if (ee.detail.newMsg[1] === "Note On" && ee.detail.newMsg[0].name === "MPK mini IV MIDI Port") {
+    // event.data è un Uint8Array con i byte del messaggio
+    const [status, note, velocity] = ee.detail.newMsg[2];
+    const noteIndex = note % 12;
+    const n = pnotes[noteIndex].note;
+    if (n == e.masternote && e.play) {
+    e.play = false;
+    } else if (e.play == false) {
+        e.play = true;
+        const es = new e.Sequence().play();
+    }
+    e.masternote = n;
+    let sq = e.seqnotes();
+    //_inputmsg = e.detail.newMsg;
+    //your logic here
+    new Evolutive.Utilities().ConsoleDebug(`masternote: ${e.masternote}, seqnotes: ${sq}`);
+}
+});
+
+```
 
 ## License
 
