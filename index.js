@@ -147,7 +147,7 @@ Evolutive.Sequence = class {
             for (const [index, item] of loopsteps.entries()) {
                 if (!Evolutive.play) break;
                 let esmsg = "note off!!!";
-                let ns = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nskipmin, Evolutive.nskipmin);  // sleep on note off
+                let ns = new Evolutive.Utilities().RandomFromMinMax(Evolutive.nskipmin, Evolutive.nskipmax);  // sleep on note off
                 if (!stepsoff.includes(index)) {
                     const en = new Evolutive.Note().get(Evolutive.seqnotes());
                     ns = en.nsleep;
